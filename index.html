@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Le 15 Edizioni">
+<meta name="theme-color" content="#122419">
+<title>Le 15 Edizioni — un gioco artusiano</title>
+<style>
+:root{
+  --verde:#1d3a2c;
+  --verde-scuro:#122419;
+  --oro:#c9a227;
+  --oro-chiaro:#e8cf7a;
+  --carta:#f4ecd9;
+  --carta-scura:#e7dbbf;
+  --inchiostro:#2b2118;
+  --seppia:#6b5638;
+  --rosso:#9e2b25;
+  --ok:#3f6b3a;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;
+  user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%}
+body{
+  touch-action:manipulation;
+  background:var(--verde-scuro);
+  background-image:radial-gradient(ellipse at 50% 0%, #24493a 0%, var(--verde-scuro) 70%);
+  font-family:Georgia,'Times New Roman',serif;
+  color:var(--inchiostro);
+  display:flex;justify-content:center;
+  overscroll-behavior:none;
+}
+#app{width:100%;max-width:430px;min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom))}
+
+/* ---------- header ---------- */
+header{
+  position:relative;
+  text-align:center;color:var(--oro-chiaro);padding:8px 4px 10px;
+  border-bottom:double 4px var(--oro);margin-bottom:10px;
+}
+header .sopra{font-size:10px;letter-spacing:.35em;text-transform:uppercase;color:var(--oro);opacity:.85}
+header h1{
+  font-family:'Didot','Playfair Display','Bodoni MT',Georgia,serif;
+  font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.1;margin:2px 0;
+  text-shadow:0 1px 0 rgba(0,0,0,.5);
+}
+header .sotto{font-size:11px;font-style:italic;color:#cbe0c9;opacity:.8}
+
+header .ctrl{
+  position:absolute;top:6px;width:30px;height:30px;border-radius:50%;
+  background:var(--verde);border:1px solid var(--oro);color:var(--oro-chiaro);
+  font-size:15px;line-height:28px;text-align:center;cursor:pointer;
+}
+header .ctrl.off{opacity:.4;filter:grayscale(1)}
+#btnFS{left:0}
+#btnMus{right:0}
+#btnSfx{right:36px}
+
+/* ---------- status bar ---------- */
+#status{
+  display:flex;gap:6px;margin-bottom:8px;
+}
+.stat{
+  flex:1;background:var(--verde);border:1px solid var(--oro);border-radius:6px;
+  color:var(--carta);text-align:center;padding:5px 2px 6px;
+}
+.stat .lbl{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--oro-chiaro);opacity:.9}
+.stat .val{font-size:16px;font-weight:700;line-height:1.15}
+.stat .val small{font-size:10px;font-weight:400;opacity:.8}
+#barTarget{height:5px;background:#0d1a12;border-radius:3px;margin:4px 6px 1px;overflow:hidden}
+#barTarget i{display:block;height:100%;background:linear-gradient(90deg,var(--oro),var(--oro-chiaro));width:0%;transition:width .4s}
+
+/* ---------- log ---------- */
+#log{
+  background:rgba(0,0,0,.25);border-left:3px solid var(--oro);color:#e9e2cf;
+  font-size:12px;font-style:italic;padding:6px 9px;border-radius:0 6px 6px 0;
+  margin-bottom:10px;min-height:32px;line-height:1.35;
+}
+
+/* ---------- sections ---------- */
+.sez{margin-bottom:12px}
+.sez>h2{
+  font-size:11px;text-transform:uppercase;letter-spacing:.22em;color:var(--oro-chiaro);
+  margin-bottom:6px;display:flex;align-items:center;gap:8px;
+}
+.sez>h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--oro),transparent)}
+.sez>h2 .hint{font-size:9px;letter-spacing:.05em;text-transform:none;font-style:italic;color:#a8bfa5;font-weight:400}
+
+/* ---------- market ---------- */
+#mercato{display:flex;gap:8px}
+.merc{
+  flex:1;background:var(--carta);border:1px solid var(--seppia);border-radius:8px;
+  text-align:center;padding:8px 4px 7px;cursor:pointer;position:relative;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);
+  transition:transform .1s;
+}
+.merc:active{transform:scale(.95)}
+.merc .em{font-size:28px;line-height:1.1}
+.merc .nm{font-size:11px;font-weight:700;margin-top:2px}
+.merc .fr{font-size:10px;color:var(--seppia)}
+.merc.disab{opacity:.45;pointer-events:none}
+
+/* ---------- credenza ---------- */
+#credenza{
+  background:var(--carta);border:1px solid var(--seppia);border-radius:8px;padding:8px;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;min-height:118px;
+  background-image:repeating-linear-gradient(0deg,transparent,transparent 26px,rgba(107,86,56,.12) 27px);
+}
+.slot{
+  background:var(--carta-scura);border:1px dashed #b9a67e;border-radius:6px;
+  aspect-ratio:1/1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;font-size:22px;
+}
+.slot.pieno{border-style:solid;border-color:var(--seppia);background:#efe4c8;cursor:pointer}
+.slot .f{font-size:9px;font-weight:700;color:var(--ok);position:absolute;bottom:2px;right:4px}
+.slot .f.warn{color:#b07100}
+.slot .f.crit{color:var(--rosso)}
+.slot.prep{background:#e6ecdc;border-color:var(--verde)}
+.slot .x{
+  position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;
+  background:var(--rosso);color:#fff;font-size:10px;line-height:16px;text-align:center;
+  font-family:sans-serif;display:none;
+}
+.slot.selDel .x{display:block}
+
+/* ---------- preparazioni base ---------- */
+#basi{display:flex;gap:6px}
+.base{
+  flex:1;background:var(--verde);border:1px solid var(--oro);border-radius:7px;color:var(--carta);
+  text-align:center;padding:6px 2px;cursor:pointer;opacity:.45;
+}
+.base.ok{opacity:1;box-shadow:0 0 8px rgba(201,162,39,.5)}
+.base .em{font-size:20px}
+.base .nm{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--oro-chiaro)}
+.base .rq{font-size:11px;letter-spacing:1px}
+
+/* ---------- ricette ---------- */
+#ricette{display:flex;flex-direction:column;gap:8px}
+.ric{
+  background:var(--carta);border:1px solid var(--seppia);border-radius:8px;padding:8px 10px;
+  display:flex;align-items:center;gap:10px;opacity:.72;
+  box-shadow:0 2px 0 rgba(0,0,0,.35);
+}
+.ric.ok{opacity:1;border-color:var(--oro);box-shadow:0 0 10px rgba(201,162,39,.55);cursor:pointer}
+.ric.ok:active{transform:scale(.98)}
+.ric .num{
+  font-family:'Didot','Bodoni MT',Georgia,serif;font-size:17px;font-weight:700;color:var(--rosso);
+  min-width:52px;text-align:center;border-right:1px solid #c9b98f;padding-right:8px;line-height:1.1;
+}
+.ric .num small{display:block;font-size:8px;letter-spacing:.14em;color:var(--seppia);font-weight:400;text-transform:uppercase}
+.ric .corpo{flex:1}
+.ric .nome{font-weight:700;font-size:13px;line-height:1.2}
+.ric .cap{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--seppia)}
+.ric .ingr{font-size:15px;letter-spacing:2px;margin-top:2px}
+.ric .ingr b{opacity:.28;filter:grayscale(1)}
+.ric .pts{
+  font-family:'Didot',Georgia,serif;font-size:15px;font-weight:700;color:var(--verde);
+  text-align:center;min-width:36px;
+}
+.ric .pts small{display:block;font-size:8px;font-weight:400;color:var(--seppia)}
+
+/* ---------- buttons ---------- */
+.btnriga{display:flex;gap:8px;margin-top:2px}
+button.az{
+  flex:1;font-family:Georgia,serif;font-size:13px;font-weight:700;
+  background:var(--oro);color:var(--verde-scuro);border:none;border-radius:7px;
+  padding:10px;cursor:pointer;letter-spacing:.04em;
+  box-shadow:0 2px 0 rgba(0,0,0,.4);
+}
+button.az.sec{background:transparent;color:var(--oro-chiaro);border:1px solid var(--oro);box-shadow:none}
+button.az:active{transform:translateY(1px)}
+
+/* ---------- overlay ---------- */
+#overlay{
+  position:fixed;inset:0;background:rgba(10,20,14,.88);display:flex;align-items:center;justify-content:center;
+  z-index:50;padding:18px;
+}
+#overlay.nascosto{display:none}
+.pagina{
+  background:var(--carta);border:2px solid var(--oro);border-radius:10px;max-width:400px;width:100%;
+  padding:22px 20px;text-align:center;max-height:88dvh;overflow-y:auto;
+  box-shadow:0 10px 40px rgba(0,0,0,.6);
+}
+.pagina h3{
+  font-family:'Didot','Bodoni MT',Georgia,serif;font-size:22px;color:var(--verde);margin-bottom:4px;line-height:1.15;
+}
+.pagina .fregio{color:var(--oro);font-size:14px;letter-spacing:.4em;margin:6px 0 10px}
+.pagina p{font-size:13px;line-height:1.5;margin-bottom:10px;text-align:left}
+.pagina p.centro{text-align:center}
+.pagina .regola{display:flex;gap:10px;align-items:flex-start;text-align:left;margin-bottom:9px}
+.pagina .regola .ic{font-size:22px;min-width:28px;text-align:center}
+.pagina .regola div{font-size:12.5px;line-height:1.4}
+.pagina button{margin-top:8px;width:100%;font-size:14px;font-weight:700;background:var(--verde);color:var(--oro-chiaro);border:none;border-radius:7px;padding:12px;cursor:pointer;font-family:Georgia,serif}
+.pagina .cit{font-size:11.5px;font-style:italic;color:var(--seppia);border-top:1px solid #d5c69c;padding-top:8px;margin-top:4px}
+
+/* toast punti */
+#toast{
+  position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);
+  font-family:'Didot',Georgia,serif;font-size:34px;font-weight:700;color:var(--oro-chiaro);
+  text-shadow:0 2px 8px rgba(0,0,0,.8);pointer-events:none;opacity:0;z-index:60;
+}
+#toast.vai{animation:sale 1.1s ease-out}
+@keyframes sale{0%{opacity:0;transform:translate(-50%,-30%)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="sopra">La scienza in cucina</div>
+    <h1>Le 15 Edizioni</h1>
+    <div class="sotto">un gioco artusiano · Forlimpopoli, 1891</div>
+    <div class="ctrl" id="btnFS" title="Schermo intero">⛶</div>
+    <div class="ctrl" id="btnSfx" title="Effetti">🔔</div>
+    <div class="ctrl" id="btnMus" title="Musica">🎵</div>
+  </header>
+
+  <div id="status">
+    <div class="stat"><div class="lbl">Edizione</div><div class="val" id="stEd">I <small>/ XV</small></div></div>
+    <div class="stat"><div class="lbl">Mosse</div><div class="val" id="stTurni">20</div></div>
+    <div class="stat" style="flex:1.4">
+      <div class="lbl">Forchette</div><div class="val" id="stPunti">0 <small>/ 14</small></div>
+      <div id="barTarget"><i></i></div>
+    </div>
+    <div class="stat"><div class="lbl">Indice</div><div class="val" id="stColl">0<small>/790</small></div></div>
+  </div>
+
+  <div id="log">«Ho l'onore di presentarvi il mio libro…»</div>
+
+  <div class="sez">
+    <h2>Il mercato <span class="hint">scegli 1 = una mossa</span></h2>
+    <div id="mercato"></div>
+  </div>
+
+  <div class="sez">
+    <h2>La credenza <span class="hint">tocca per buttare</span></h2>
+    <div id="credenza"></div>
+  </div>
+
+  <div class="sez">
+    <h2>Preparazioni di base <span class="hint">gratis, sempre pronte</span></h2>
+    <div id="basi"></div>
+  </div>
+
+  <div class="sez">
+    <h2>Ricette da pubblicare <span class="hint">cucinare non costa mosse</span></h2>
+    <div id="ricette"></div>
+  </div>
+
+  <div class="btnriga">
+    <button class="az sec" id="btnRegole">Regole</button>
+    <button class="az sec" id="btnSalta">Salta la spesa</button>
+  </div>
+
+  <div id="toast"></div>
+  <div id="overlay"><div class="pagina" id="pagOverlay"></div></div>
+</div>
+
+<script>
+'use strict';
+/* ================= DATI ================= */
+const INGR = {
+  uova:     {n:'Uova',      e:'🥚', f:6, w:12},
+  farina:   {n:'Farina',    e:'🌾', f:8, w:12},
+  burro:    {n:'Burro',     e:'🧈', f:6, w:9},
+  latte:    {n:'Latte',     e:'🥛', f:4, w:8},
+  pomodoro: {n:'Pomodori',  e:'🍅', f:5, w:9},
+  carne:    {n:'Carne',     e:'🥩', f:4, w:8},
+  pollo:    {n:'Pollo',     e:'🍗', f:4, w:7},
+  pesce:    {n:'Pesce',     e:'🐟', f:3, w:6},
+  formaggio:{n:'Formaggio', e:'🧀', f:6, w:8},
+  zucchero: {n:'Zucchero',  e:'🍬', f:9, w:8},
+  cipolla:  {n:'Cipolla',   e:'🧅', f:7, w:10},
+  erbe:     {n:'Odori',     e:'🌿', f:5, w:10},
+  riso:     {n:'Riso',      e:'🍚', f:9, w:6},
+  patate:   {n:'Patate',    e:'🥔', f:7, w:8},
+};
+const PREP = {
+  brodo:  {n:'Brodo',   e:'🍲', f:7},
+  sugo:   {n:'Sugo',    e:'🥫', f:7},
+  sfoglia:{n:'Sfoglia', e:'🫓', f:7},
+  frolla: {n:'Frolla',  e:'🥧', f:7},
+};
+const BASI = [
+  {id:'brodo',   num:'N. 1',   need:['carne','cipolla','erbe'],    pts:2},
+  {id:'sugo',    num:'Salse',  need:['pomodoro','cipolla','erbe'], pts:2},
+  {id:'sfoglia', num:'Paste',  need:['farina','uova'],             pts:1},
+  {id:'frolla',  num:'Torte',  need:['farina','burro','zucchero'], pts:2},
+];
+const PIATTI = [
+  {num:'N. 7',  nome:'Cappelletti di Romagna',   cap:'Minestre', need:['sfoglia','pollo','formaggio','brodo'], pts:9},
+  {num:'N. 9',  nome:'Tortellini alla bolognese',cap:'Minestre', need:['sfoglia','carne','formaggio','brodo'], pts:9},
+  {num:'N. 79', nome:'Risotto alla milanese',    cap:'Minestre', need:['riso','burro','brodo'],                pts:6},
+  {num:'N. 87', nome:'Maccheroni alla bolognese',cap:'Minestre', need:['sfoglia','carne','sugo'],              pts:7},
+  {num:'Umidi', nome:'Pollo alla cacciatora',    cap:'Umidi',    need:['pollo','sugo','cipolla'],              pts:6},
+  {num:'Umidi', nome:'Stracotto con patate',     cap:'Umidi',    need:['carne','cipolla','patate'],            pts:5},
+  {num:'Fritti',nome:'Fritto di pesce',          cap:'Fritti',   need:['pesce','farina'],                      pts:4},
+  {num:'Fritti',nome:'Crocchette di patate',     cap:'Fritti',   need:['patate','uova','farina'],              pts:4},
+  {num:'Pesci', nome:'Baccalà alla fiorentina',  cap:'Pesci',    need:['pesce','sugo','farina'],               pts:6},
+  {num:'Dolci', nome:'Zuppa inglese',            cap:'Dolci',    need:['uova','latte','zucchero'],             pts:6},
+  {num:'Dolci', nome:'Crostata di conserve',     cap:'Dolci',    need:['frolla','uova','zucchero'],            pts:6},
+  {num:'Dolci', nome:'Ciambella romagnola',      cap:'Dolci',    need:['farina','uova','zucchero','burro'],    pts:6},
+  {num:'Dolci', nome:'Latte alla portoghese',    cap:'Dolci',    need:['latte','uova','zucchero'],             pts:5},
+  {num:'Rifreddi',nome:'Pollo in galantina',     cap:'Rifreddi', need:['pollo','uova','brodo'],                pts:6},
+];
+const SLOTS = 10, TURNI = 22;
+const target = ed => 8 + 2*(ed-1);
+const numeroRomano = n => ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][n-1]||n;
+
+/* ================= AUDIO ================= */
+const AU = {ctx:null, master:null, music:true, sfx:true, timer:null, step:0};
+function audioInit(){
+  if(!AU.ctx){
+    const C = window.AudioContext||window.webkitAudioContext;
+    if(!C) return;
+    AU.ctx = new C();
+    AU.master = AU.ctx.createGain(); AU.master.gain.value = .6;
+    AU.master.connect(AU.ctx.destination);
+  }
+  if(AU.ctx.state==='suspended') AU.ctx.resume();
+  if(AU.music && !AU.timer) avviaMusica();
+}
+function tono(freq,dur,type,vol,when){
+  if(!AU.ctx || freq<=0) return;
+  const t = AU.ctx.currentTime + (when||0);
+  const o = AU.ctx.createOscillator(), g = AU.ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(AU.master);
+  o.start(t); o.stop(t+dur+.06);
+}
+function fx(nome){
+  if(!AU.sfx || !AU.ctx) return;
+  switch(nome){
+    case 'compra':  tono(523,.12,'triangle',.12); tono(659,.12,'triangle',.10,.07); break;
+    case 'base':    tono(392,.15,'sine',.12); tono(523,.18,'sine',.12,.10); break;
+    case 'piatto':  [523,659,784,1047].forEach((f,i)=>tono(f,.16,'triangle',.11,i*.08)); break;
+    case 'marcio':  tono(160,.3,'sawtooth',.05); tono(120,.35,'sawtooth',.05,.08); break;
+    case 'evento':  tono(880,.2,'sine',.09); tono(1109,.3,'sine',.08,.12); break;
+    case 'ladro':   [220,208,196,175].forEach((f,i)=>tono(f,.14,'square',.05,i*.09)); break;
+    case 'vittoria':[523,659,784,1047,784,1047].forEach((f,i)=>tono(f,.2,'triangle',.12,i*.11)); break;
+    case 'fine':    [392,330,262].forEach((f,i)=>tono(f,.35,'sine',.10,i*.22)); break;
+  }
+}
+/* valzer generativo in 3/4, volume basso */
+const ACC = {C:[261.6,329.6,392.0], F:[349.2,440.0,523.3], G:[392.0,493.9,587.3], Am:[220.0,261.6,329.6], Dm:[293.7,349.2,440.0]};
+const GIRO = ['C','Am','F','G','C','Dm','G','C'];
+function battuta(){
+  if(!AU.music || !AU.ctx || AU.ctx.state!=='running') return;
+  const b = .62;
+  const a = ACC[GIRO[AU.step % GIRO.length]]; AU.step++;
+  tono(a[0]/2, b*.95, 'triangle', .045, 0);
+  tono(a[1],   b*.45, 'sine',     .028, b);
+  tono(a[2],   b*.45, 'sine',     .028, b*2);
+  if(Math.random()<.7){
+    const mel = a[Math.floor(Math.random()*3)]*2;
+    tono(mel, b*.8, 'sine', .022, b*(Math.random()<.5?.5:1.5));
+  }
+}
+function avviaMusica(){ if(AU.timer) return; battuta(); AU.timer = setInterval(battuta, 620*3); }
+function fermaMusica(){ clearInterval(AU.timer); AU.timer = null; }
+function toggleMusica(){ AU.music=!AU.music; audioInit(); if(AU.music) avviaMusica(); else fermaMusica(); document.getElementById('btnMus').classList.toggle('off',!AU.music); }
+function toggleSfx(){ AU.sfx=!AU.sfx; audioInit(); document.getElementById('btnSfx').classList.toggle('off',!AU.sfx); }
+
+/* ================= SCHERMO INTERO ================= */
+function toggleFS(){
+  const d = document.documentElement;
+  const attivo = document.fullscreenElement || document.webkitFullscreenElement;
+  try{
+    if(!attivo){
+      if(d.requestFullscreen) d.requestFullscreen();
+      else if(d.webkitRequestFullscreen) d.webkitRequestFullscreen();
+      else logga('Schermo intero non supportato su questo browser (su iPhone: aggiungi alla schermata Home).');
+    } else {
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  }catch(e){}
+}
+
+/* ================= STATO ================= */
+let S;
+function nuovaPartita(){
+  S = {ed:1, turni:TURNI, punti:0, cred:[], mercato:[], visibili:[], mazzo:[],
+       pubblicate:0, ultimoCap:null, bonusDoppio:false, delMode:null, finita:false};
+  iniziaEdizione();
+}
+function iniziaEdizione(){
+  S.turni = TURNI; S.punti = 0; S.ultimoCap = null; S.bonusDoppio = false;
+  S.cred = ['farina','uova','cipolla'].map(id=>({id, f:freschezzaDi(id)}));
+  S.mazzo = mescola(PIATTI.slice());
+  S.visibili = [S.mazzo.pop(), S.mazzo.pop(), S.mazzo.pop()];
+  nuovoMercato();
+  render();
+}
+function mescola(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function malusFresco(){ return S.ed>=10?2 : S.ed>=5?1 : 0; }
+function freschezzaDi(id){
+  const base = INGR[id]?INGR[id].f:PREP[id].f;
+  return Math.max(2, base - (INGR[id]?malusFresco():0));
+}
+function pescaIngrediente(){
+  const keys = Object.keys(INGR);
+  const tot = keys.reduce((s,k)=>s+INGR[k].w,0);
+  let r = Math.random()*tot;
+  for(const k of keys){ r -= INGR[k].w; if(r<=0) return k; }
+  return keys[0];
+}
+function nuovoMercato(){ S.mercato = [pescaIngrediente(),pescaIngrediente(),pescaIngrediente(),pescaIngrediente()]; }
+
+/* ================= AZIONI ================= */
+function prendi(i){
+  if(S.finita) return;
+  if(S.cred.length>=SLOTS){ logga('La credenza è colma! Butta via qualcosa (tocca due volte un vasetto).'); return; }
+  const id = S.mercato[i];
+  S.cred.push({id, f:freschezzaDi(id)});
+  fx('compra');
+  logga('Comprato: '+INGR[id].e+' '+INGR[id].n+'.');
+  passaTurno();
+}
+function saltaSpesa(){
+  if(S.finita) return;
+  logga('Niente spesa oggi: il tempo passa lo stesso.');
+  passaTurno();
+}
+function passaTurno(){
+  S.turni--;
+  // deperimento
+  const marci = [];
+  S.cred.forEach(o=>o.f--);
+  S.cred = S.cred.filter(o=>{ if(o.f<=0){marci.push(o.id);return false} return true; });
+  if(marci.length){ fx('marcio'); } if(marci.length) logga('Andato a male: '+marci.map(id=>(INGR[id]||PREP[id]).e).join(' ')+' — «la roba fresca non aspetta».');
+  // eventi a mosse fisse
+  const mossa = TURNI - S.turni;
+  if([6,12,18].includes(mossa)) evento(mossa===6);
+  nuovoMercato();
+  S.delMode = null;
+  if(S.turni<=0){ fineEdizione(); return; }
+  render();
+}
+function evento(soloBuono){
+  const r = soloBuono ? 0.3+Math.random()*0.7 : Math.random();
+  if(r<0.3){ // Passatore
+    if(S.cred.length){
+      const n = Math.min(2,S.cred.length);
+      const presi=[];
+      for(let k=0;k<n;k++){ const i=Math.floor(Math.random()*S.cred.length); presi.push(S.cred.splice(i,1)[0].id); }
+      fx('ladro');
+      mostraEvento('🏴 Il Passatore!','La banda del brigante irrompe come nel 1851: ruba '+presi.map(id=>(INGR[id]||PREP[id]).e).join(' ')+' dalla tua credenza.');
+    } else mostraEvento('🏴 Il Passatore!','I briganti trovano la credenza vuota e se ne vanno a mani vuote.');
+  } else if(r<0.6){ // Marietta
+    S.cred.forEach(o=>o.f+=2);
+    fx('evento');
+    mostraEvento('👩‍🍳 Marietta provvede','La fedele governante riordina la dispensa: tutta la roba guadagna +2 di freschezza.');
+  } else if(r<0.85){ // Lettera
+    S.punti+=3;
+    fx('evento');
+    mostraEvento('✉️ Lettera d\u2019una lettrice','«Il suo libro mi è di gran conforto in cucina.» Ricevi 3 forchette in dono.');
+  } else { // Festa
+    S.bonusDoppio = true;
+    fx('evento');
+    mostraEvento('🎪 Festa Artusiana','Forlimpopoli è in festa: la prossima ricetta pubblicata vale il doppio!');
+  }
+}
+function haIngredienti(need){
+  const disp = S.cred.map(o=>o.id);
+  for(const id of need){ const i=disp.indexOf(id); if(i<0) return false; disp.splice(i,1); }
+  return true;
+}
+function consuma(need){
+  for(const id of need){
+    // consuma il pezzo meno fresco di quel tipo
+    let best=-1;
+    S.cred.forEach((o,i)=>{ if(o.id===id && (best<0 || o.f<S.cred[best].f)) best=i; });
+    S.cred.splice(best,1);
+  }
+}
+function cucinaBase(b){
+  if(S.finita || !haIngredienti(b.need)) return;
+  consuma(b.need);
+  if(S.cred.length>=SLOTS){ S.punti+=b.pts; logga(PREP[b.id].e+' '+PREP[b.id].n+' pronto ma niente posto: servito subito (+'+b.pts+').'); }
+  else { fx('base'); S.cred.push({id:b.id, f:PREP[b.id].f}); S.punti+=b.pts; puntiToast('+'+b.pts); logga('Preparato: '+PREP[b.id].e+' '+PREP[b.id].n+' (+'+b.pts+' 🍴). Ora usalo in una ricetta.'); }
+  controllaVittoria(); render();
+}
+function cucinaPiatto(idx){
+  const p = S.visibili[idx];
+  if(S.finita || !haIngredienti(p.need)) return;
+  consuma(p.need);
+  let pts = p.pts, extra='';
+  if(S.ultimoCap===p.cap){ pts+=3; extra=' Menù coerente +3!'; }
+  if(S.bonusDoppio){ pts*=2; extra+=' Festa: raddoppio!'; S.bonusDoppio=false; }
+  S.ultimoCap = p.cap;
+  S.punti += pts; S.pubblicate++;
+  fx('piatto');
+  puntiToast('+'+pts);
+  logga('Pubblicata: '+p.nome+' (+'+pts+' 🍴).'+extra);
+  if(!S.mazzo.length) S.mazzo = mescola(PIATTI.slice());
+  S.visibili[idx] = S.mazzo.pop();
+  controllaVittoria(); render();
+}
+function controllaVittoria(){
+  if(S.punti>=target(S.ed)){
+    fx('vittoria');
+    if(S.ed>=15){ S.finita=true; fineGioco(true); }
+    else {
+      S.finita=true;
+      mostraPagina(
+        '<h3>Edizione '+numeroRomano(S.ed)+' pubblicata!</h3><div class="fregio">❦ ❦ ❦</div>'+
+        '<p class="centro">'+S.punti+' forchette raccolte. I lettori scrivono da tutta Italia chiedendo la prossima edizione, «arricchita di aggiustamenti e nuove ricette».</p>'+
+        '<p class="centro" style="font-size:12px;color:var(--seppia)">Edizione '+numeroRomano(S.ed+1)+': obiettivo '+target(S.ed+1)+' 🍴'+(malusFresco()< (S.ed+1>=9?2:S.ed+1>=4?1:0) ?' · la roba fresca dura di meno':'')+'</p>'+
+        '<button onclick="prossimaEdizione()">Alla '+numeroRomano(S.ed+1)+'ª edizione →</button>'
+      );
+    }
+  }
+}
+function prossimaEdizione(){ S.ed++; S.finita=false; chiudi(); iniziaEdizione(); }
+function fineEdizione(){
+  S.finita=true;
+  fx('fine');
+  mostraPagina(
+    '<h3>Il torchio si ferma</h3><div class="fregio">✣</div>'+
+    '<p class="centro">Le mosse sono finite con '+S.punti+' forchette su '+target(S.ed)+'. L\u2019editore rifiuta il manoscritto: «Torni quando avrà più sostanza».</p>'+
+    '<p class="centro" style="font-size:12px;color:var(--seppia)">Ricette pubblicate in totale: '+S.pubblicate+'</p>'+
+    '<button onclick="riprovaEdizione()">Riprova l\u2019edizione '+numeroRomano(S.ed)+'</button>'+
+    '<button onclick="ricomincia()" style="background:transparent;color:var(--verde);border:1px solid var(--verde)">Ricomincia dal 1891</button>'
+  );
+}
+function fineGioco(){
+  mostraPagina(
+    '<h3>L\u2019Opera è compiuta</h3><div class="fregio">❦ 1891 – 1911 ❦</div>'+
+    '<p class="centro">Quindici edizioni, curate una per una. Come l\u2019Artusi, lasci ai posteri un libro «scritto con gli italiani» — e '+S.pubblicate+' ricette pubblicate.</p>'+
+    '<p class="cit">«Con questo manuale pratico basta si sappia tenere in mano un mestolo.»</p>'+
+    '<button onclick="ricomincia()">Nuova opera</button>'
+  );
+}
+function riprovaEdizione(){ S.finita=false; chiudi(); iniziaEdizione(); }
+function ricomincia(){ chiudi(); nuovaPartita(); }
+
+/* ================= UI ================= */
+const $ = id => document.getElementById(id);
+function logga(t){ $('log').textContent = t; }
+function puntiToast(t){ const el=$('toast'); el.textContent=t+' 🍴'; el.classList.remove('vai'); void el.offsetWidth; el.classList.add('vai'); }
+function mostraPagina(html){ $('pagOverlay').innerHTML = html; $('overlay').classList.remove('nascosto'); }
+function mostraEvento(titolo, testo){
+  mostraPagina('<h3>'+titolo+'</h3><div class="fregio">✦</div><p class="centro">'+testo+'</p><button onclick="chiudi()">Continua</button>');
+}
+function chiudi(){ $('overlay').classList.add('nascosto'); render(); }
+
+function render(){
+  if(!S) return;
+  $('stEd').innerHTML = numeroRomano(S.ed)+' <small>/ XV</small>';
+  $('stTurni').textContent = S.turni;
+  $('stPunti').innerHTML = S.punti+' <small>/ '+target(S.ed)+'</small>';
+  $('stColl').innerHTML = S.pubblicate+'<small>/790</small>';
+  $('barTarget').firstElementChild.style.width = Math.min(100, 100*S.punti/target(S.ed))+'%';
+
+  // mercato
+  $('mercato').innerHTML = S.mercato.map((id,i)=>{
+    const g = INGR[id];
+    return '<div class="merc'+(S.cred.length>=SLOTS?' disab':'')+'" onclick="prendi('+i+')">'+
+      '<div class="em">'+g.e+'</div><div class="nm">'+g.n+'</div><div class="fr">⏳ '+freschezzaDi(id)+'</div></div>';
+  }).join('');
+
+  // credenza
+  let html='';
+  for(let i=0;i<SLOTS;i++){
+    const o = S.cred[i];
+    if(o){
+      const g = INGR[o.id]||PREP[o.id];
+      const cls = o.f<=1?'crit':o.f<=2?'warn':'';
+      html+='<div class="slot pieno'+(PREP[o.id]?' prep':'')+(S.delMode===i?' selDel':'')+'" onclick="toccaSlot('+i+')">'+
+        g.e+'<span class="f '+cls+'">'+o.f+'</span><span class="x" onclick="event.stopPropagation();buttaVia('+i+')">✕</span></div>';
+    } else html+='<div class="slot"></div>';
+  }
+  $('credenza').innerHTML = html;
+
+  // basi
+  $('basi').innerHTML = BASI.map((b,i)=>{
+    const ok = haIngredienti(b.need);
+    return '<div class="base'+(ok?' ok':'')+'" onclick="cucinaBase(BASI['+i+'])">'+
+      '<div class="em">'+PREP[b.id].e+'</div><div class="nm">'+PREP[b.id].n+'</div>'+
+      '<div class="rq">'+b.need.map(x=>INGR[x].e).join('')+'</div></div>';
+  }).join('');
+
+  // ricette
+  $('ricette').innerHTML = S.visibili.map((p,i)=>{
+    const ok = haIngredienti(p.need);
+    const disp = S.cred.map(o=>o.id);
+    const ings = p.need.map(id=>{
+      const g = INGR[id]||PREP[id];
+      const j = disp.indexOf(id);
+      if(j>=0){ disp.splice(j,1); return g.e; }
+      return '<b>'+g.e+'</b>';
+    }).join('');
+    const combo = S.ultimoCap===p.cap ? ' <span style="color:var(--oro);font-size:9px">+3 menù</span>':'';
+    return '<div class="ric'+(ok?' ok':'')+'" onclick="cucinaPiatto('+i+')">'+
+      '<div class="num">'+p.num+'<small>ricetta</small></div>'+
+      '<div class="corpo"><div class="cap">'+p.cap+combo+'</div><div class="nome">'+p.nome+'</div><div class="ingr">'+ings+'</div></div>'+
+      '<div class="pts">'+p.pts+'<small>🍴</small></div></div>';
+  }).join('');
+}
+function toccaSlot(i){
+  if(S.delMode===i){ S.delMode=null; } else { S.delMode=i; }
+  render();
+}
+function buttaVia(i){
+  const o = S.cred.splice(i,1)[0];
+  const g = INGR[o.id]||PREP[o.id];
+  logga('Buttato via: '+g.e+' '+g.n+'. «Il superfluo rovina il necessario».');
+  S.delMode=null; render();
+}
+
+/* ================= REGOLE / INTRO ================= */
+function mostraRegole(intro){
+  mostraPagina(
+    '<h3>Le 15 Edizioni</h3><div class="fregio">❦ ❦ ❦</div>'+
+    '<p style="text-align:center;font-style:italic;font-size:12px">Forlimpopoli, 1891. Sei Pellegrino Artusi: pubblica tutte e 15 le edizioni della «Scienza in cucina».</p>'+
+    '<div class="regola"><div class="ic">🧺</div><div><b>Ogni mossa scegli 1 ingrediente</b> al mercato (o salti la spesa). Hai 22 mosse per edizione e parti con 🌾🥚🧅 in credenza.</div></div>'+
+    '<div class="regola"><div class="ic">⏳</div><div><b>Tutto deperisce.</b> Il numero è la freschezza: a zero, si butta. Il pesce dura poco, la farina tanto.</div></div>'+
+    '<div class="regola"><div class="ic">🍲</div><div><b>Le preparazioni di base</b> (Brodo, Sugo, Sfoglia, Frolla) si cucinano gratis e diventano ingredienti per le ricette grandi: le catene rendono di più.</div></div>'+
+    '<div class="regola"><div class="ic">🍴</div><div><b>Cucina le ricette</b> quando brillano: non costa mosse. Due piatti di fila dello stesso capitolo = <b>+3 menù coerente</b>.</div></div>'+
+    '<div class="regola"><div class="ic">🏴</div><div><b>Eventi alle mosse 6, 12, 18:</b> il Passatore ruba, Marietta conserva, le lettere dei lettori premiano, la Festa raddoppia.</div></div>'+
+    '<div class="regola"><div class="ic">📖</div><div><b>Raggiungi l\u2019obiettivo di forchette</b> per pubblicare l\u2019edizione. Ogni edizione l\u2019asticella sale e la roba fresca dura meno.</div></div>'+
+    '<button onclick="chiudi()">'+(intro?'Al mercato!':'Torna in cucina')+'</button>'+
+    '<p class="cit">«La cucina è una bricconcella: spesso e volentieri fa disperare, ma dà anche piacere.» — P. Artusi</p>'
+  );
+}
+$('btnRegole').onclick = ()=>mostraRegole(false);
+$('btnFS').onclick = toggleFS;
+if(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches){ $('btnFS').style.display='none'; }
+$('btnMus').onclick = toggleMusica;
+$('btnSfx').onclick = toggleSfx;
+document.addEventListener('contextmenu', e=>e.preventDefault());
+document.addEventListener('selectstart', e=>e.preventDefault());
+document.addEventListener('pointerdown', audioInit, {once:false});
+$('btnSalta').onclick = saltaSpesa;
+
+nuovaPartita();
+mostraRegole(true);
+</script>
+</body>
+</html>
