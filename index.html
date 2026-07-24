@@ -198,6 +198,78 @@ button.az:active{transform:translateY(1px)}
 .pagina button{margin-top:8px;width:100%;font-size:14px;font-weight:700;background:var(--verde);color:var(--oro-chiaro);border:none;border-radius:7px;padding:12px;cursor:pointer;font-family:Georgia,serif}
 .pagina .cit{font-size:11.5px;font-style:italic;color:var(--seppia);border-top:1px solid #d5c69c;padding-top:8px;margin-top:4px}
 
+/* ---------- intro animata ---------- */
+#intro{
+  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  background:var(--verde-scuro);
+  background-image:radial-gradient(ellipse at 50% 30%, #24493a 0%, var(--verde-scuro) 75%);
+  overflow:hidden;padding:20px;
+}
+#intro.via{animation:sfuma .7s ease forwards}
+@keyframes sfuma{to{opacity:0;visibility:hidden}}
+#intro .cornice{
+  border:double 4px var(--oro);border-radius:6px;padding:34px 26px;max-width:340px;width:100%;
+  position:relative;z-index:2;
+  animation:entra 1s ease .2s backwards;
+}
+@keyframes entra{from{opacity:0;transform:scale(.92)}}
+#intro .luogo{
+  font-size:12px;letter-spacing:.35em;text-transform:uppercase;color:var(--oro);
+  animation:entra 1s ease .8s backwards;
+}
+#intro .fregio1{color:var(--oro);letter-spacing:.5em;margin:10px 0;animation:entra 1s ease 1.2s backwards}
+#intro h1{
+  font-family:'Didot','Playfair Display','Bodoni MT',Georgia,serif;
+  font-size:40px;line-height:1.05;color:var(--oro-chiaro);font-weight:700;
+  text-shadow:0 2px 12px rgba(201,162,39,.35);
+  animation:entra 1.2s ease 1.6s backwards;
+}
+#intro .sottotitolo{
+  font-style:italic;font-size:13px;color:#cbe0c9;margin-top:12px;line-height:1.4;
+  animation:entra 1s ease 2.4s backwards;
+}
+#intro .credito{
+  margin-top:26px;font-size:11px;color:var(--oro);letter-spacing:.08em;
+  border-top:1px solid rgba(201,162,39,.4);padding-top:12px;
+  animation:entra 1s ease 3.2s backwards;
+}
+#intro .credito b{display:block;font-size:13px;color:var(--oro-chiaro);letter-spacing:.05em;margin-top:2px;font-weight:700}
+#intro .tocca{
+  margin-top:30px;font-size:12px;color:#cbe0c9;letter-spacing:.2em;text-transform:uppercase;
+  animation:entra 1s ease 4s backwards, respira 1.6s ease-in-out 4s infinite;
+}
+@keyframes respira{0%,100%{opacity:.45}50%{opacity:1}}
+#intro .fluttua{
+  position:absolute;font-size:26px;opacity:0;z-index:1;pointer-events:none;
+  animation:sale2 9s linear infinite;
+}
+@keyframes sale2{
+  0%{transform:translateY(45vh) rotate(-8deg);opacity:0}
+  12%{opacity:.16}
+  88%{opacity:.16}
+  100%{transform:translateY(-55vh) rotate(8deg);opacity:0}
+}
+
+/* ---------- tutorial ---------- */
+#tutor{
+  display:none;position:sticky;bottom:6px;z-index:40;
+  background:var(--carta);border:2px solid var(--oro);border-radius:10px;
+  padding:10px 12px;margin-top:10px;box-shadow:0 6px 20px rgba(0,0,0,.5);
+  align-items:flex-start;gap:10px;
+}
+#tutor.vis{display:flex}
+#tutor .ritratto{font-size:30px;line-height:1}
+#tutor .txt{flex:1;font-size:13px;line-height:1.4}
+#tutor .txt b{color:var(--rosso)}
+#tutor button{
+  display:block;margin-top:6px;background:var(--verde);color:var(--oro-chiaro);
+  border:none;border-radius:6px;padding:7px 14px;font-family:Georgia,serif;
+  font-weight:700;font-size:12px;cursor:pointer;
+}
+.tutHi{outline:3px solid var(--oro);outline-offset:3px;border-radius:8px;animation:pulsa 1.2s infinite}
+@keyframes pulsa{0%,100%{outline-color:var(--oro)}50%{outline-color:var(--oro-chiaro);outline-offset:5px}}
+
 /* toast punti */
 #toast{
   position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);
@@ -210,6 +282,22 @@ button.az:active{transform:translateY(1px)}
 </style>
 </head>
 <body>
+<div id="intro">
+  <span class="fluttua" style="left:8%;animation-delay:0s">🥚</span>
+  <span class="fluttua" style="left:22%;animation-delay:2.5s">🌾</span>
+  <span class="fluttua" style="left:38%;animation-delay:5s">🍅</span>
+  <span class="fluttua" style="left:58%;animation-delay:1.2s">🧀</span>
+  <span class="fluttua" style="left:74%;animation-delay:3.8s">🍲</span>
+  <span class="fluttua" style="left:88%;animation-delay:6.2s">🌿</span>
+  <div class="cornice">
+    <div class="luogo">Forlimpopoli · 1891</div>
+    <div class="fregio1">❦ ❦ ❦</div>
+    <h1>Le 15<br>Edizioni</h1>
+    <div class="sottotitolo">La scienza in cucina<br>e l'arte di mangiar bene</div>
+    <div class="credito">da un'idea di<b>Fabio Colinelli (Pixel)</b></div>
+  </div>
+  <div class="tocca">— tocca per iniziare —</div>
+</div>
 <div id="app">
   <header>
     <div class="sopra">La scienza in cucina</div>
@@ -251,6 +339,8 @@ button.az:active{transform:translateY(1px)}
     <h2>Ricette da pubblicare <span class="hint">cucinare non costa mosse</span></h2>
     <div id="ricette"></div>
   </div>
+
+  <div id="tutor"><div class="ritratto">🧔🏻</div><div class="txt"><span id="tutTxt"></span><button id="tutBtn" onclick="tutAvanza()">Avanti →</button></div></div>
 
   <div class="btnriga">
     <button class="az sec" id="btnRegole">Regole</button>
@@ -413,20 +503,91 @@ function pescaIngrediente(){
   for(const k of keys){ r -= INGR[k].w; if(r<=0) return k; }
   return keys[0];
 }
-function nuovoMercato(){ S.mercato = [pescaIngrediente(),pescaIngrediente(),pescaIngrediente(),pescaIngrediente()]; }
+function nuovoMercato(){
+  if(T.on && T.markets.length){ S.mercato = T.markets.shift(); return; }
+  S.mercato = [pescaIngrediente(),pescaIngrediente(),pescaIngrediente(),pescaIngrediente()];
+}
+
+/* ================= TUTORIAL ================= */
+const T = {on:false, step:0, markets:[]};
+const SCRIPT = [
+  {tipo:'avanti', tgt:null,        txt:'Benvenuto nella mia cucina! Sono <b>Pellegrino</b>. Ti insegno tutto io, bastano due minuti.'},
+  {tipo:'avanti', tgt:'status',    txt:'Qui in alto: le <b>forchette 🍴</b> da raccogliere entro <b>22 mosse</b> per pubblicare l\u2019edizione.'},
+  {tipo:'avanti', tgt:'ricette',   txt:'Queste sono le <b>ricette</b> da pubblicare. Sono spente perché manca qualche ingrediente.'},
+  {tipo:'avanti', tgt:'credenza',  txt:'La <b>credenza</b>: parti con farina, uova e cipolla. Il numeretto è la <b>freschezza</b>: cala a ogni mossa, a zero si butta.'},
+  {tipo:'azione', tgt:'mercato',   az:'prendi', id:'pesce',
+   txt:'Il <b>Fritto di pesce</b> chiede 🐟 + 🌾. La farina ce l\u2019hai già: <b>tocca il pesce</b> al mercato!'},
+  {tipo:'avanti', tgt:'credenza',  txt:'Bravo! Hai speso <b>una mossa</b> e tutta la roba è invecchiata di 1. Il pesce dura poco: mai comprarlo troppo presto.'},
+  {tipo:'azione', tgt:'ricette',   az:'piatto', id:'Fritto di pesce',
+   txt:'La ricetta ora <b>brilla</b>: hai tutto! Toccala — cucinare <b>non costa mosse</b>.'},
+  {tipo:'avanti', tgt:null,        txt:'<b>+4 forchette!</b> I piatti semplici danno punti rapidi. Ma i veri guadagni stanno nelle <b>catene</b>…'},
+  {tipo:'azione', tgt:'mercato',   az:'prendi', id:'farina',
+   txt:'La <b>Sfoglia</b> si fa con 🌾 + 🥚. Le uova le hai: <b>compra la farina</b>.'},
+  {tipo:'azione', tgt:'basi',      az:'base', id:'sfoglia',
+   txt:'Guarda le <b>preparazioni di base</b>: la Sfoglia brilla. <b>Cucinala</b>, anche questa è gratis.'},
+  {tipo:'avanti', tgt:'credenza',  txt:'Eccola in credenza 🫓: ora è un <b>ingrediente</b> per Cappelletti, Tortellini, Maccheroni. Le catene rendono più dei singoli piatti.'},
+  {tipo:'azione', tgt:'credenza',  az:'butta', id:'cipolla',
+   txt:'Ultima cosa: <b>tocca la cipolla</b> in credenza e poi la <b>✕ rossa</b>. Buttare via non costa mosse e libera spazio.'},
+  {tipo:'avanti', tgt:null,        txt:'Ricorda: alle mosse <b>6, 12 e 18</b> succede sempre qualcosa — Marietta aiuta, il <b>Passatore</b> ruba, le lettrici scrivono. Tieni la credenza pronta.'},
+  {tipo:'fine',   tgt:null,        txt:'Sai tutto quel che serve. Due piatti dello stesso capitolo di fila valgono <b>+3</b>: il resto lo imparerai col mestolo in mano. <b>La cucina è tua!</b>'},
+];
+function iniziaTutorial(){
+  chiudi();
+  nuovaPartita();
+  T.on = true; T.step = 0;
+  const fritto = PIATTI.find(p=>p.nome==='Fritto di pesce');
+  const altri = PIATTI.filter(p=>p!==fritto);
+  S.visibili = [fritto, altri[3], altri[8]];
+  S.mercato = ['pesce','pomodoro','carne','zucchero'];
+  T.markets = [['farina','cipolla','latte','zucchero'], ['riso','patate','erbe','burro']];
+  render(); tutRender();
+}
+function tutRender(){
+  const s = SCRIPT[T.step];
+  document.querySelectorAll('.tutHi').forEach(el=>el.classList.remove('tutHi'));
+  if(!T.on || !s){ $('tutor').classList.remove('vis'); return; }
+  $('tutor').classList.add('vis');
+  $('tutTxt').innerHTML = s.txt;
+  $('tutBtn').style.display = (s.tipo==='avanti'||s.tipo==='fine') ? 'block' : 'none';
+  $('tutBtn').textContent = s.tipo==='fine' ? 'Inizia la partita!' : 'Avanti →';
+  if(s.tgt) $(s.tgt).classList.add('tutHi');
+}
+function tutAvanza(){
+  const s = SCRIPT[T.step];
+  if(s && s.tipo==='fine'){ fineTutorial(); return; }
+  T.step++;
+  tutRender();
+}
+function fineTutorial(){
+  T.on = false;
+  document.querySelectorAll('.tutHi').forEach(el=>el.classList.remove('tutHi'));
+  $('tutor').classList.remove('vis');
+  nuovaPartita();
+  logga('Tutorial completato. «Con questo manuale basta si sappia tenere in mano un mestolo!»');
+}
+function tutOk(az, id){
+  if(!T.on) return true;
+  const s = SCRIPT[T.step];
+  if(!s || s.tipo!=='azione') return false;
+  return s.az===az && (!s.id || s.id===id);
+}
+function tutNo(){ logga('Il maestro dice: segui l\u2019indicazione nel riquadro qui sotto.'); }
 
 /* ================= AZIONI ================= */
 function prendi(i){
   if(S.finita) return;
+  if(!tutOk('prendi', S.mercato[i])){ tutNo(); return; }
   if(S.cred.length>=SLOTS){ logga('La credenza è colma! Butta via qualcosa (tocca due volte un vasetto).'); return; }
   const id = S.mercato[i];
   S.cred.push({id, f:freschezzaDi(id)});
   fx('compra');
   logga('Comprato: '+INGR[id].e+' '+INGR[id].n+'.');
   passaTurno();
+  if(T.on) tutAvanza();
 }
 function saltaSpesa(){
   if(S.finita) return;
+  if(!tutOk('salta')){ tutNo(); return; }
   logga('Niente spesa oggi: il tempo passa lo stesso.');
   passaTurno();
 }
@@ -439,7 +600,7 @@ function passaTurno(){
   if(marci.length){ fx('marcio'); } if(marci.length) logga('Andato a male: '+marci.map(id=>(INGR[id]||PREP[id]).e).join(' ')+' — «la roba fresca non aspetta».');
   // eventi a mosse fisse
   const mossa = TURNI - S.turni;
-  if([6,12,18].includes(mossa)) evento(mossa===6);
+  if(!T.on && [6,12,18].includes(mossa)) evento(mossa===6);
   nuovoMercato();
   S.delMode = null;
   if(S.turni<=0){ fineEdizione(); return; }
@@ -484,14 +645,17 @@ function consuma(need){
 }
 function cucinaBase(b){
   if(S.finita || !haIngredienti(b.need)) return;
+  if(!tutOk('base', b.id)){ tutNo(); return; }
   consuma(b.need);
   if(S.cred.length>=SLOTS){ S.punti+=b.pts; logga(PREP[b.id].e+' '+PREP[b.id].n+' pronto ma niente posto: servito subito (+'+b.pts+').'); }
   else { fx('base'); S.cred.push({id:b.id, f:PREP[b.id].f}); S.punti+=b.pts; puntiToast('+'+b.pts); logga('Preparato: '+PREP[b.id].e+' '+PREP[b.id].n+' (+'+b.pts+' 🍴). Ora usalo in una ricetta.'); }
   controllaVittoria(); render();
+  if(T.on) tutAvanza();
 }
 function cucinaPiatto(idx){
   const p = S.visibili[idx];
   if(S.finita || !haIngredienti(p.need)) return;
+  if(!tutOk('piatto', p.nome)){ tutNo(); return; }
   consuma(p.need);
   let pts = p.pts, extra='';
   if(S.ultimoCap===p.cap){ pts+=3; extra=' Menù coerente +3!'; }
@@ -504,6 +668,7 @@ function cucinaPiatto(idx){
   if(!S.mazzo.length) S.mazzo = mescola(PIATTI.slice());
   S.visibili[idx] = S.mazzo.pop();
   controllaVittoria(); render();
+  if(T.on) tutAvanza();
 }
 function controllaVittoria(){
   if(S.punti>=target(S.ed)){
@@ -607,14 +772,17 @@ function render(){
   }).join('');
 }
 function toccaSlot(i){
+  if(T.on){ const s=SCRIPT[T.step]; if(!s || s.az!=='butta'){ tutNo(); return; } }
   if(S.delMode===i){ S.delMode=null; } else { S.delMode=i; }
   render();
 }
 function buttaVia(i){
+  if(!tutOk('butta', S.cred[i].id)){ tutNo(); return; }
   const o = S.cred.splice(i,1)[0];
   const g = INGR[o.id]||PREP[o.id];
   logga('Buttato via: '+g.e+' '+g.n+'. «Il superfluo rovina il necessario».');
   S.delMode=null; render();
+  if(T.on) tutAvanza();
 }
 
 /* ================= REGOLE / INTRO ================= */
@@ -628,8 +796,10 @@ function mostraRegole(intro){
     '<div class="regola"><div class="ic">🍴</div><div><b>Cucina le ricette</b> quando brillano: non costa mosse. Due piatti di fila dello stesso capitolo = <b>+3 menù coerente</b>.</div></div>'+
     '<div class="regola"><div class="ic">🏴</div><div><b>Eventi alle mosse 6, 12, 18:</b> il Passatore ruba, Marietta conserva, le lettere dei lettori premiano, la Festa raddoppia.</div></div>'+
     '<div class="regola"><div class="ic">📖</div><div><b>Raggiungi l\u2019obiettivo di forchette</b> per pubblicare l\u2019edizione. Ogni edizione l\u2019asticella sale e la roba fresca dura meno.</div></div>'+
-    '<button onclick="chiudi()">'+(intro?'Al mercato!':'Torna in cucina')+'</button>'+
-    '<p class="cit">«La cucina è una bricconcella: spesso e volentieri fa disperare, ma dà anche piacere.» — P. Artusi</p>'
+    (intro?'<button onclick="iniziaTutorial()" style="background:var(--oro);color:var(--verde-scuro)">🎓 Impara giocando (tutorial)</button>':'')+
+    '<button onclick="chiudi()">'+(intro?'Gioca subito':'Torna in cucina')+'</button>'+
+    (!intro?'<button onclick="iniziaTutorial()" style="background:transparent;color:var(--verde);border:1px solid var(--verde)">🎓 Rifai il tutorial</button>':'')+
+    '<p class="cit">«La cucina è una bricconcella: spesso e volentieri fa disperare, ma dà anche piacere.» — P. Artusi<br><span style="font-size:10px;letter-spacing:.06em">da un\u2019idea di <b>Fabio Colinelli (Pixel)</b></span></p>'
   );
 }
 $('btnRegole').onclick = ()=>mostraRegole(false);
@@ -643,7 +813,16 @@ document.addEventListener('pointerdown', audioInit, {once:false});
 $('btnSalta').onclick = saltaSpesa;
 
 nuovaPartita();
-mostraRegole(true);
+(function(){
+  const iv = document.getElementById('intro');
+  let via = false;
+  iv.addEventListener('pointerdown', function(){
+    if(via) return; via = true;
+    audioInit();
+    iv.classList.add('via');
+    setTimeout(()=>{ iv.remove(); mostraRegole(true); }, 650);
+  });
+})();
 </script>
 </body>
 </html>
