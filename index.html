@@ -198,6 +198,66 @@ button.az:active{transform:translateY(1px)}
 .pagina button{margin-top:8px;width:100%;font-size:14px;font-weight:700;background:var(--verde);color:var(--oro-chiaro);border:none;border-radius:7px;padding:12px;cursor:pointer;font-family:Georgia,serif}
 .pagina .cit{font-size:11.5px;font-style:italic;color:var(--seppia);border-top:1px solid #d5c69c;padding-top:8px;margin-top:4px}
 
+/* ---------- layout a schede + interfaccia grande ---------- */
+.pane{display:none;flex:1}
+.pane.att{display:block;animation:appare .18s ease}
+@keyframes appare{from{opacity:0;transform:translateY(6px)}}
+#nav{
+  position:sticky;bottom:0;z-index:30;display:flex;gap:8px;margin-top:auto;
+  padding:8px 0 2px;background:linear-gradient(0deg,var(--verde-scuro) 75%,transparent);
+}
+#nav .tab{
+  flex:1;background:var(--verde);border:1px solid var(--oro);border-radius:10px;
+  color:var(--oro-chiaro);text-align:center;padding:9px 2px 8px;cursor:pointer;
+  font-size:26px;line-height:1;position:relative;opacity:.55;
+}
+#nav .tab span{display:block;font-size:11px;letter-spacing:.08em;margin-top:3px;font-family:Georgia,serif}
+#nav .tab.att{opacity:1;box-shadow:0 0 10px rgba(201,162,39,.45);background:#26503c}
+#nav .badge{
+  position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;border-radius:11px;
+  background:var(--oro);color:var(--verde-scuro);font-size:13px;font-weight:700;
+  line-height:22px;font-style:normal;font-family:Georgia,serif;display:none;padding:0 4px;
+}
+#nav .badge.rosso{background:var(--rosso);color:#fff}
+#nav .badge.vis{display:block}
+#mancano{
+  background:rgba(0,0,0,.25);border:1px dashed var(--oro);border-radius:8px;
+  color:#e9e2cf;font-size:13px;padding:9px 10px;margin:10px 0;line-height:1.6;
+}
+#mancano b{font-size:19px;letter-spacing:2px;font-weight:400}
+.notina{font-size:12px;font-style:italic;color:#a8bfa5;text-align:center;margin-top:8px}
+button.az.grande{width:100%;padding:14px;font-size:15px;margin-top:4px}
+/* mercato: 2 colonne, carte grandi */
+#mercato{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.merc{padding:16px 6px 12px}
+.merc .em{font-size:46px}
+.merc .nm{font-size:15px;margin-top:5px}
+.merc .fr{font-size:13px;margin-top:2px}
+/* credenza: 4 colonne, caselle grandi */
+#credenza{grid-template-columns:repeat(4,1fr);gap:9px;padding:10px;min-height:180px}
+.slot{font-size:36px;aspect-ratio:1/1.05;border-radius:8px}
+.slot .f{font-size:13px;bottom:3px;right:6px}
+.slot .x{width:26px;height:26px;font-size:15px;line-height:26px;top:-8px;right:-8px}
+/* basi: griglia 2x2 grande */
+#basi{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.base{padding:11px 4px}
+.base .em{font-size:30px}
+.base .nm{font-size:12px;margin-top:2px}
+.base .rq{font-size:17px;margin-top:2px}
+/* ricette: carte grandi */
+.ric{padding:13px 12px;gap:12px}
+.ric .num{font-size:19px;min-width:60px}
+.ric .num small{font-size:9px}
+.ric .nome{font-size:16px}
+.ric .cap{font-size:10px}
+.ric .ingr{font-size:22px;letter-spacing:3px;margin-top:4px}
+.ric .pts{font-size:20px;min-width:42px}
+.ric .pts small{font-size:10px}
+/* log e status un filo più grandi */
+#log{font-size:13px;min-height:36px}
+.stat .val{font-size:17px}
+.stat .lbl{font-size:9.5px}
+
 /* ---------- intro animata ---------- */
 #intro{
   position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
@@ -253,7 +313,7 @@ button.az:active{transform:translateY(1px)}
 
 /* ---------- tutorial ---------- */
 #tutor{
-  display:none;position:sticky;bottom:6px;z-index:40;
+  display:none;position:sticky;bottom:78px;z-index:40;
   background:var(--carta);border:2px solid var(--oro);border-radius:10px;
   padding:10px 12px;margin-top:10px;box-shadow:0 6px 20px rgba(0,0,0,.5);
   align-items:flex-start;gap:10px;
@@ -304,6 +364,7 @@ button.az:active{transform:translateY(1px)}
     <h1>Le 15 Edizioni</h1>
     <div class="sotto">un gioco artusiano · Forlimpopoli, 1891</div>
     <div class="ctrl" id="btnFS" title="Schermo intero">⛶</div>
+    <div class="ctrl" id="btnRegole" title="Regole" style="left:36px">📜</div>
     <div class="ctrl" id="btnSfx" title="Effetti">🔔</div>
     <div class="ctrl" id="btnMus" title="Musica">🎵</div>
   </header>
@@ -320,32 +381,41 @@ button.az:active{transform:translateY(1px)}
 
   <div id="log">«Ho l'onore di presentarvi il mio libro…»</div>
 
-  <div class="sez">
-    <h2>Il mercato <span class="hint">scegli 1 = una mossa</span></h2>
-    <div id="mercato"></div>
+  <div class="pane" id="paneMercato">
+    <div class="sez">
+      <h2>Il mercato <span class="hint">scegli 1 = una mossa</span></h2>
+      <div id="mercato"></div>
+    </div>
+    <div id="mancano"></div>
+    <button class="az grande sec" id="btnSalta">Salta la spesa (passa la mossa)</button>
   </div>
 
-  <div class="sez">
-    <h2>La credenza <span class="hint">tocca per buttare</span></h2>
-    <div id="credenza"></div>
+  <div class="pane" id="paneCredenza">
+    <div class="sez">
+      <h2>La credenza <span class="hint">10 posti</span></h2>
+      <div id="credenza"></div>
+    </div>
+    <div class="notina">Tocca un ingrediente, poi la ✕ per buttarlo via: non costa mosse.</div>
   </div>
 
-  <div class="sez">
-    <h2>Preparazioni di base <span class="hint">gratis, sempre pronte</span></h2>
-    <div id="basi"></div>
-  </div>
-
-  <div class="sez">
-    <h2>Ricette da pubblicare <span class="hint">cucinare non costa mosse</span></h2>
-    <div id="ricette"></div>
+  <div class="pane" id="paneRicette">
+    <div class="sez">
+      <h2>Preparazioni di base <span class="hint">gratis, sempre pronte</span></h2>
+      <div id="basi"></div>
+    </div>
+    <div class="sez">
+      <h2>Ricette da pubblicare <span class="hint">cucinare non costa mosse</span></h2>
+      <div id="ricette"></div>
+    </div>
   </div>
 
   <div id="tutor"><div class="ritratto">🧔🏻</div><div class="txt"><span id="tutTxt"></span><button id="tutBtn" onclick="tutAvanza()">Avanti →</button></div></div>
 
-  <div class="btnriga">
-    <button class="az sec" id="btnRegole">Regole</button>
-    <button class="az sec" id="btnSalta">Salta la spesa</button>
-  </div>
+  <nav id="nav">
+    <div class="tab att" data-t="mercato" onclick="switchTab('mercato')">🧺<span>Mercato</span></div>
+    <div class="tab" data-t="credenza" onclick="switchTab('credenza')">🏠<span>Credenza</span><i class="badge rosso" id="badgeCred"></i></div>
+    <div class="tab" data-t="ricette" onclick="switchTab('ricette')">📖<span>Ricette</span><i class="badge" id="badgeRic"></i></div>
+  </nav>
 
   <div id="toast"></div>
   <div id="overlay"><div class="pagina" id="pagOverlay"></div></div>
@@ -550,6 +620,8 @@ function tutRender(){
   $('tutTxt').innerHTML = s.txt;
   $('tutBtn').style.display = (s.tipo==='avanti'||s.tipo==='fine') ? 'block' : 'none';
   $('tutBtn').textContent = s.tipo==='fine' ? 'Inizia la partita!' : 'Avanti →';
+  const mappa = {mercato:'mercato', credenza:'credenza', ricette:'ricette', basi:'ricette'};
+  if(s.tgt && mappa[s.tgt]) switchTab(mappa[s.tgt]);
   if(s.tgt) $(s.tgt).classList.add('tutHi');
 }
 function tutAvanza(){
@@ -583,6 +655,7 @@ function prendi(i){
   fx('compra');
   logga('Comprato: '+INGR[id].e+' '+INGR[id].n+'.');
   passaTurno();
+  if(!T.on && !S.finita && S.visibili.some(p=>haIngredienti(p.need))) logga('📖 Una ricetta è pronta: vai a cucinarla!');
   if(T.on) tutAvanza();
 }
 function saltaSpesa(){
@@ -708,6 +781,25 @@ function fineGioco(){
 function riprovaEdizione(){ S.finita=false; chiudi(); iniziaEdizione(); }
 function ricomincia(){ chiudi(); nuovaPartita(); }
 
+/* ================= SCHEDE ================= */
+let TAB = 'mercato';
+function switchTab(t){
+  TAB = t;
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('att'));
+  document.querySelectorAll('#nav .tab').forEach(x=>x.classList.toggle('att', x.dataset && x.dataset.t===t));
+  const pane = $('pane'+t.charAt(0).toUpperCase()+t.slice(1));
+  if(pane) pane.classList.add('att');
+}
+function calcolaMancanti(){
+  const disp = S.cred.map(o=>o.id);
+  const need = {};
+  S.visibili.forEach(p=>{
+    const d = disp.slice();
+    p.need.forEach(id=>{ const j=d.indexOf(id); if(j>=0) d.splice(j,1); else need[id]=(need[id]||0)+1; });
+  });
+  return need;
+}
+
 /* ================= UI ================= */
 const $ = id => document.getElementById(id);
 function logga(t){ $('log').textContent = t; }
@@ -770,6 +862,25 @@ function render(){
       '<div class="corpo"><div class="cap">'+p.cap+combo+'</div><div class="nome">'+p.nome+'</div><div class="ingr">'+ings+'</div></div>'+
       '<div class="pts">'+p.pts+'<small>🍴</small></div></div>';
   }).join('');
+
+  // striscia "ti servono" nel mercato
+  const man = calcolaMancanti();
+  const chiavi = Object.keys(man);
+  $('mancano').innerHTML = chiavi.length
+    ? 'Per le ricette ti servono ancora:<br><b>'+chiavi.map(id=>{const g=INGR[id]||PREP[id];return g.e+(man[id]>1?'×'+man[id]:'');}).join(' ')+'</b>'
+    : 'Hai tutto il necessario: vai a cucinare! 📖';
+
+  // badge ricette pronte
+  const piattiOk = S.visibili.filter(p=>haIngredienti(p.need)).length;
+  const basiUtili = BASI.filter(b=>haIngredienti(b.need) && S.visibili.some(p=>p.need.includes(b.id)) && !S.cred.some(o=>o.id===b.id)).length;
+  const nRic = piattiOk + basiUtili;
+  $('badgeRic').textContent = nRic;
+  $('badgeRic').classList.toggle('vis', nRic>0);
+
+  // badge credenza: roba in scadenza
+  const scad = S.cred.filter(o=>o.f<=2).length;
+  $('badgeCred').textContent = scad;
+  $('badgeCred').classList.toggle('vis', scad>0);
 }
 function toccaSlot(i){
   if(T.on){ const s=SCRIPT[T.step]; if(!s || s.az!=='butta'){ tutNo(); return; } }
@@ -790,6 +901,7 @@ function mostraRegole(intro){
   mostraPagina(
     '<h3>Le 15 Edizioni</h3><div class="fregio">❦ ❦ ❦</div>'+
     '<p style="text-align:center;font-style:italic;font-size:12px">Forlimpopoli, 1891. Sei Pellegrino Artusi: pubblica tutte e 15 le edizioni della «Scienza in cucina».</p>'+
+    '<div class="regola"><div class="ic">🧭</div><div><b>Tre schede in basso:</b> Mercato 🧺, Credenza 🏠, Ricette 📖. I numerini dorati avvisano quando c\u2019è qualcosa di pronto da cucinare; quelli rossi, quando il cibo sta per scadere.</div></div>'+
     '<div class="regola"><div class="ic">🧺</div><div><b>Ogni mossa scegli 1 ingrediente</b> al mercato (o salti la spesa). Hai 22 mosse per edizione e parti con 🌾🥚🧅 in credenza.</div></div>'+
     '<div class="regola"><div class="ic">⏳</div><div><b>Tutto deperisce.</b> Il numero è la freschezza: a zero, si butta. Il pesce dura poco, la farina tanto.</div></div>'+
     '<div class="regola"><div class="ic">🍲</div><div><b>Le preparazioni di base</b> (Brodo, Sugo, Sfoglia, Frolla) si cucinano gratis e diventano ingredienti per le ricette grandi: le catene rendono di più.</div></div>'+
@@ -803,6 +915,7 @@ function mostraRegole(intro){
   );
 }
 $('btnRegole').onclick = ()=>mostraRegole(false);
+switchTab('mercato');
 $('btnFS').onclick = toggleFS;
 if(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches){ $('btnFS').style.display='none'; }
 $('btnMus').onclick = toggleMusica;
